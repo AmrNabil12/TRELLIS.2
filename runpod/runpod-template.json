@@ -1,0 +1,30 @@
+{
+  "name": "trellis2-4b-inference",
+  "imageName": "ghcr.io/amrnabil12/trellis2-runpod:latest",
+  "isPublic": false,
+  "containerDiskInGb": 20,
+  "volumeInGb": 50,
+  "volumeMountPath": "/workspace",
+  "ports": "8000/http,22/tcp",
+  "startJupyter": false,
+  "startSsh": true,
+  "env": [
+    {
+      "key": "HF_TOKEN",
+      "value": ""
+    },
+    {
+      "key": "API_KEY",
+      "value": ""
+    },
+    {
+      "key": "HF_HOME",
+      "value": "/workspace/hf_cache"
+    },
+    {
+      "key": "TRELLIS2_MODEL_ID",
+      "value": "microsoft/TRELLIS.2-4B"
+    }
+  ],
+  "readme": "TRELLIS.2-4B Image-to-3D FastAPI server on RunPod. Set HF_TOKEN (required for facebook/dinov3-vitl16-pretrain-lvd1689m and briaai/RMBG-2.0) and optionally API_KEY before launching. Wait for /health to report status=ready before submitting jobs to POST /jobs."
+}

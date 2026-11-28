@@ -1,8 +1,8 @@
 FROM nvidia/cuda:12.8.1-devel-ubuntu22.04
 
 ARG MAX_JOBS=4
-ARG TRELLIS2_REPO=https://github.com/AmrNabil12/TRELLIS.2.git
-ARG TRELLIS2_BRANCH=main
+ARG TRELLIS2_REPO=https://github.com/microsoft/TRELLIS.2.git
+ARG TRELLIS2_BRANCH=75fbf0183001ed9876c8dbb35de6b68552ee08bd
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
@@ -97,9 +97,11 @@ RUN git clone --recursive https://github.com/JeffreyXiang/FlexGEMM.git /tmp/Flex
     pip install /tmp/FlexGEMM --no-build-isolation && \
     rm -rf /tmp/FlexGEMM
 
-# Clone TRELLIS.2 fork outside /workspace (RunPod mounts persistent volume on /workspace) and build o-voxel
+# Install the upstream revision used by the material patch outside the mounted volume.
 COPY material-sampling.patch /tmp/material-sampling.patch
-RUN git clone --recursive -b "${TRELLIS2_BRANCH}" "${TRELLIS2_REPO}" /opt/TRELLIS.2 && \
+RUN git clone "${TRELLIS2_REPO}" /opt/TRELLIS.2 && \
+    git -C /opt/TRELLIS.2 checkout "${TRELLIS2_BRANCH}" && \
+    git -C /opt/TRELLIS.2 submodule update --init --recursive && \
     git -C /opt/TRELLIS.2 apply /tmp/material-sampling.patch && \
     cp -r /opt/TRELLIS.2/o-voxel /tmp/o-voxel && \
     pip install /tmp/o-voxel --no-build-isolation && \
@@ -116,15 +118,8 @@ ENV PYTHONPATH=/opt/TRELLIS.2:/app \
     OPENCV_IO_ENABLE_OPENEXR=1 \
     PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True,garbage_collection_threshold:0.8 \
     FLEX_GEMM_AUTOSAVE_AUTOTUNE_CACHE=1 \
-    TORCHINDUCTOR_FX_GRAPH_CACHE=1 \
-    TORCHINDUCTOR_AUTOGRAD_CACHE=1 \
     HF_HUB_ENABLE_HF_TRANSFER=1 \
     TRELLIS2_MODEL_ID=microsoft/TRELLIS.2-4B \
-    TRELLIS2_LOW_VRAM=auto \
-    TRELLIS2_FAST_VRAM=1 \
-    TRELLIS2_TORCH_COMPILE=1 \
-    TRELLIS2_BOOT_WARMUP=1 \
-    TRELLIS2_GPU_UV_DILATE=1 \
     PORT=8000 \
     PORT_HEALTH=8000
 

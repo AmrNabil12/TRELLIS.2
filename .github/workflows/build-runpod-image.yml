@@ -16,11 +16,11 @@ on:
       trellis2_repo:
         description: TRELLIS.2 git repository URL
         required: false
-        default: https://github.com/AmrNabil12/TRELLIS.2.git
+        default: https://github.com/microsoft/TRELLIS.2.git
       trellis2_branch:
-        description: TRELLIS.2 git branch or tag
+        description: Upstream TRELLIS.2 revision
         required: false
-        default: main
+        default: 75fbf0183001ed9876c8dbb35de6b68552ee08bd
 
 env:
   REGISTRY: ghcr.io
@@ -75,5 +75,5 @@ jobs:
           cache-to: type=registry,ref=${{ steps.meta.outputs.cache_ref }},mode=max
           build-args: |
             MAX_JOBS=2
-            TRELLIS2_REPO=${{ inputs.trellis2_repo || 'https://github.com/AmrNabil12/TRELLIS.2.git' }}
-            TRELLIS2_BRANCH=${{ inputs.trellis2_branch || 'main' }}
+            TRELLIS2_REPO=${{ inputs.trellis2_repo || 'https://github.com/microsoft/TRELLIS.2.git' }}
+            TRELLIS2_BRANCH=${{ inputs.trellis2_branch || '75fbf0183001ed9876c8dbb35de6b68552ee08bd' }}
